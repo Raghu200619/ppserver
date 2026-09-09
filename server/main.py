@@ -43,6 +43,93 @@ MODEL_NAME = "gemini-3.5-flash-lite"
 # Initialize Gemini Client
 client = genai.Client(api_key=GEMINI_API_KEY)
 
+# ==============================================================================
+# LOCAL RUNNING MODELS CONFIGURATION & HELPERS (COMMENTED)
+# ==============================================================================
+# To use local models (Ollama, LM Studio, vLLM, llama-server, LocalAI, etc.)
+# instead of or as fallback to Gemini, uncomment and configure this section:
+#
+# import requests
+#
+# USE_LOCAL_MODEL = os.environ.get("USE_LOCAL_MODEL", "false").lower() == "true"
+# LOCAL_PROVIDER = os.environ.get("LOCAL_PROVIDER", "ollama")  # "ollama" or "openai_compatible"
+#
+# # 1. Ollama Configuration (Default endpoint: http://localhost:11434)
+# # Supports vision models: llama3.2-vision, qwen2.5-vl, llava, minicpm-v, bakllava
+# LOCAL_OLLAMA_URL = os.environ.get("LOCAL_OLLAMA_URL", "http://localhost:11434/api/generate")
+# LOCAL_OLLAMA_MODEL = os.environ.get("LOCAL_OLLAMA_MODEL", "llama3.2-vision")
+#
+# # 2. OpenAI-Compatible Local Server (LM Studio: http://localhost:1234, vLLM: http://localhost:8000, llama.cpp: http://localhost:8080)
+# LOCAL_OPENAI_COMPATIBLE_URL = os.environ.get("LOCAL_OPENAI_COMPATIBLE_URL", "http://localhost:1234/v1/chat/completions")
+# LOCAL_OPENAI_MODEL = os.environ.get("LOCAL_OPENAI_MODEL", "local-vision-model")
+#
+# def call_local_ollama_vision(prompt: str, base64_image: str, model: str = LOCAL_OLLAMA_MODEL, json_format: bool = False) -> str:
+#     """
+#     Sends a multimodal prompt + screenshot to a locally running Ollama instance.
+#     """
+#     payload = {
+#         "model": model,
+#         "prompt": prompt,
+#         "images": [base64_image],
+#         "stream": False,
+#         "options": {
+#             "temperature": 0.1
+#         }
+#     }
+#     if json_format:
+#         payload["format"] = "json"
+#     
+#     res = requests.post(LOCAL_OLLAMA_URL, json=payload, timeout=180)
+#     res.raise_for_status()
+#     data = res.json()
+#     return data.get("response", "").strip()
+#
+# def call_local_openai_compatible_vision(prompt: str, base64_image: str, mime_type: str = "image/png", model: str = LOCAL_OPENAI_MODEL, json_format: bool = False) -> str:
+#     """
+#     Sends a multimodal prompt + screenshot to any local OpenAI-compatible server (LM Studio, vLLM, llama-server).
+#     """
+#     payload = {
+#         "model": model,
+#         "messages": [
+#             {
+#                 "role": "user",
+#                 "content": [
+#                     {"type": "text", "text": prompt},
+#                     {
+#                         "type": "image_url",
+#                         "image_url": {
+#                             "url": f"data:{mime_type};base64,{base64_image}"
+#                         }
+#                     }
+#                 ]
+#             }
+#         ],
+#         "temperature": 0.1
+#     }
+#     if json_format:
+#         payload["response_format"] = {"type": "json_object"}
+#     
+#     res = requests.post(LOCAL_OPENAI_COMPATIBLE_URL, json=payload, timeout=180)
+#     res.raise_for_status()
+#     data = res.json()
+#     return data["choices"][0]["message"]["content"].strip()
+#
+# # 3. Optional: In-process Hugging Face Transformers pipeline (e.g. Qwen2-VL or LLaVA)
+# # def call_local_transformers_vision(prompt: str, image_bytes: bytes) -> str:
+# #     from PIL import Image
+# #     import io
+# #     import torch
+# #     from transformers import Qwen2VLForConditionalGeneration, AutoProcessor
+# #
+# #     model = Qwen2VLForConditionalGeneration.from_pretrained("Qwen/Qwen2-VL-7B-Instruct", torch_dtype="auto", device_map="auto")
+# #     processor = AutoProcessor.from_pretrained("Qwen/Qwen2-VL-7B-Instruct")
+# #     image = Image.open(io.BytesIO(image_bytes))
+# #     messages = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": prompt}]}]
+# #     text = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+# #     inputs = processor(text=[text], images=[image], padding=True, return_tensors="pt").to("cuda")
+# #     generated_ids = model.generate(**inputs, max_new_tokens=512)
+# #     return processor.batch_decode(generated_ids, skip_special_tokens=True)[0]
+
 # Optional Server API Key to protect public cloud deployment
 SERVER_API_KEY = os.environ.get("SERVER_API_KEY", "").strip()
 if SERVER_API_KEY:
@@ -187,6 +274,19 @@ Return JSON with this EXACT structure:
 }}
 """
 
+        # ==============================================================================
+        # [LOCAL MODEL INFERENCE FOR /analyze] (COMMENTED)
+        # To execute using a local model instead of Gemini, uncomment ONE of the options:
+        #
+        # # Option 1: Local Ollama (llama3.2-vision, qwen2.5-vl, llava)
+        # print(f"Calling Local Ollama Model ({LOCAL_OLLAMA_MODEL})...")
+        # response_text = call_local_ollama_vision(prompt=prompt, base64_image=base64_str, json_format=True)
+        #
+        # # Option 2: Local OpenAI-compatible server (LM Studio / vLLM / llama-server)
+        # # print(f"Calling Local OpenAI-compatible Model ({LOCAL_OPENAI_MODEL})...")
+        # # response_text = call_local_openai_compatible_vision(prompt=prompt, base64_image=base64_str, mime_type=mime_type, json_format=True)
+        # ==============================================================================
+
         print(f"Calling {MODEL_NAME} with strict semantic matching rules...")
         response = client.models.generate_content(
             model=MODEL_NAME,
@@ -198,9 +298,17 @@ Return JSON with this EXACT structure:
         )
 
         response_text = response.text.strip()
-        print(f"Gemini Raw Output: {response_text}")
+        print(f"Raw Output: {response_text}")
 
-        raw_decision = json.loads(response_text)
+        # Clean markdown code fences if output is wrapped in ```json ... ``` (common in local models)
+        cleaned_json = response_text
+        if cleaned_json.startswith("```"):
+            cleaned_json = cleaned_json.split("\n", 1)[-1]
+            if cleaned_json.endswith("```"):
+                cleaned_json = cleaned_json.rsplit("```", 1)[0]
+            cleaned_json = cleaned_json.strip()
+
+        raw_decision = json.loads(cleaned_json)
 
         # Normalize output into { "actions": [...] }
         if isinstance(raw_decision, list):
@@ -311,6 +419,19 @@ GUIDELINES:
 - Keep the tone helpful, professional, and clear.
 """
 
+        # ==============================================================================
+        # [LOCAL MODEL INFERENCE FOR /summarize] (COMMENTED)
+        # To execute using a local model instead of Gemini, uncomment ONE of the options:
+        #
+        # # Option 1: Local Ollama (llama3.2-vision, qwen2.5-vl, llava)
+        # print(f"Calling Local Ollama Model ({LOCAL_OLLAMA_MODEL}) for summary...")
+        # response_text = call_local_ollama_vision(prompt=prompt, base64_image=base64_str, json_format=False)
+        #
+        # # Option 2: Local OpenAI-compatible server (LM Studio / vLLM / llama-server)
+        # # print(f"Calling Local OpenAI-compatible Model ({LOCAL_OPENAI_MODEL}) for summary...")
+        # # response_text = call_local_openai_compatible_vision(prompt=prompt, base64_image=base64_str, mime_type=mime_type, json_format=False)
+        # ==============================================================================
+
         print(f"Calling {MODEL_NAME} for summarization/query...")
         response = client.models.generate_content(
             model=MODEL_NAME,
@@ -321,7 +442,7 @@ GUIDELINES:
         )
 
         response_text = response.text.strip() if response.text else "No summary could be generated."
-        print(f"Gemini Summary Output ({len(response_text)} chars)")
+        print(f"Summary Output ({len(response_text)} chars)")
 
         return {
             "summary": response_text,
