@@ -106,7 +106,7 @@ flowchart TD
 
 #### Step 1.1: Open Terminal & Navigate to Server Directory
 ```powershell
-cd c:\Users\RAGHAVENDRA\OneDrive\Desktop\sih26171\server
+cd c:\YOUR_DIRECTORY\server
 ```
 
 #### Step 1.2: Create and Activate a Python Virtual Environment
@@ -209,7 +209,7 @@ Toggle the **Developer mode** switch in the top-right corner to **ON**.
 1. Click the **Load unpacked** button in the top-left.
 2. Select the `extension` folder from this project:
    ```text
-   c:\Users\RAGHAVENDRA\OneDrive\Desktop\sih26171\extension
+   c:\YOUR_DIRECTORY\extension
    ```
 3. The **Privacy Vision Agent** extension icon will appear in your Chrome toolbar.
 4. Pin the extension to your toolbar for easy access.
