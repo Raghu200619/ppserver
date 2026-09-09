@@ -1,2 +1,0 @@
-# PPServer
-Privacy Preserving Agent
