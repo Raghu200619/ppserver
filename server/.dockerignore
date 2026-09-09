@@ -1,0 +1,11 @@
+.env
+*.env
+received_images/
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+.git
+.gitignore
+.vscode/
+.idea/
