@@ -221,7 +221,7 @@ Toggle the **Developer mode** switch in the top-right corner to **ON**.
 ### Connecting to Backend
 
 1. Click the extension icon to open the popup.
-2. Click the **⚙️ Settings** tab at the bottom.
+2. Click the ** Settings** tab at the bottom.
 3. In the **Backend Server API** input field:
    - For local server: `http://127.0.0.1:8000`
    - For Render cloud server: `https://<your-service-name>.onrender.com`
@@ -250,7 +250,7 @@ Your private information remains 100% on your device:
 
 1. Navigate to any website with a form (e.g., job application, registration page, survey).
 2. Click the **Privacy Vision Agent** extension.
-3. Click **⚡ Auto-Fill Page Form** or provide instructions (e.g., *"Fill applicant details and check agree to terms"*).
+3. Click ** Auto-Fill Page Form** or provide instructions (e.g., *"Fill applicant details and check agree to terms"*).
 4. **The Agent will:**
    - Detect faces/profiles on screen and mask them with black boxes.
    - Sanitize the DOM tree.
