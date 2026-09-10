@@ -263,7 +263,7 @@ Your private information remains 100% on your device:
 
 1. On any webpage (news article, report, documentation, dashboard):
 2. Click the **Assistant** tab.
-3. Either click **📄 Summarize Page** for an executive brief, or type a query into the prompt input (e.g., *"What are the payment terms mentioned on this page?"*).
+3. Either click ** Summarize Page** for an executive brief, or type a query into the prompt input (e.g., *"What are the payment terms mentioned on this page?"*).
 4. The agent analyzes the page context and returns an answer instantly.
 
 ---
