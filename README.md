@@ -1,10 +1,10 @@
-# 🛡️ Privacy Vision Agent (PPServer)
+#  Privacy Vision Agent (PPServer)
 
 A privacy-preserving, AI-powered browser automation and webpage intelligence system. The system runs real-time client-side sanitization inside a Chrome Extension to mask faces, PII (Personally Identifiable Information), and sensitive form fields locally before sending sanitized context to a Google Gemini-backed FastAPI server for reasoning and automation.
 
 ---
 
-## 📑 Table of Contents
+##  Table of Contents
 - [Architecture & How It Works](#-architecture--how-it-works)
 - [Key Features](#-key-features)
 - [System Requirements](#-system-requirements)
@@ -24,11 +24,11 @@ A privacy-preserving, AI-powered browser automation and webpage intelligence sys
 
 ---
 
-## 🏗️ Architecture & How It Works
+##  Architecture & How It Works
 
 ```mermaid
 flowchart TD
-    subgraph Browser ["🌐 Browser / Client (Zero-Trust Privacy Engine)"]
+    subgraph Browser [" Browser / Client (Zero-Trust Privacy Engine)"]
         Tab["Webpage Tab (DOM + Visuals)"] --> CS["Content Script (Sanitization)"]
         CS -->|"Face Detection (Chromium/WASM)"| Mask["Black-Box Masking Canvas"]
         CS -->|"DOM Tree Pruning"| CleanDOM["Sanitized DOM Snippet"]
@@ -52,7 +52,7 @@ flowchart TD
 
 ---
 
-## ✨ Key Features
+##  Key Features
 
 - **Vision Shield**: Automatic detection and pixel-level redaction of faces and person profiles.
 - **Local Vault Storage**: Sensitive credentials (name, email, phone, DOB, addresses, custom fields) stored exclusively in `chrome.storage.local`.
@@ -63,7 +63,7 @@ flowchart TD
 
 ---
 
-## 💻 System Requirements
+##  System Requirements
 
 - **Operating System**: Windows, macOS, or Linux
 - **Browser**: Google Chrome, Brave, Microsoft Edge, or any Chromium-based browser (version 109+)
@@ -73,7 +73,7 @@ flowchart TD
 
 ---
 
-## 📁 Project Directory Structure
+##  Project Directory Structure
 
 ```text
 ├── extension/                       # Chrome Extension (Manifest V3)
@@ -100,7 +100,7 @@ flowchart TD
 
 ---
 
-## 🚀 Setup & Installation
+##  Setup & Installation
 
 ### 1. Backend Server Setup (Local)
 
@@ -216,7 +216,7 @@ Toggle the **Developer mode** switch in the top-right corner to **ON**.
 
 ---
 
-## ⚙️ Extension Configuration & Usage
+##  Extension Configuration & Usage
 
 ### Connecting to Backend
 
@@ -227,7 +227,7 @@ Toggle the **Developer mode** switch in the top-right corner to **ON**.
    - For Render cloud server: `https://<your-service-name>.onrender.com`
 4. If you set a `SERVER_API_KEY` on Render, enter it into **Server API Key (Optional)**.
 5. Click **Test Ping**:
-   - Status will show: 🟢 **Connected / Reachable**.
+   - Status will show:  **Connected / Reachable**.
 
 > [!TIP]
 > **Render Free Tier Cold Starts**:
@@ -268,7 +268,7 @@ Your private information remains 100% on your device:
 
 ---
 
-## 🔒 Security & Privacy Model
+##  Security & Privacy Model
 
 | Component | Storage Location | Sensitivity | What Leaves Your Device |
 | :--- | :--- | :--- | :--- |
@@ -279,7 +279,7 @@ Your private information remains 100% on your device:
 
 ---
 
-## 🛠️ Troubleshooting
+##  Troubleshooting
 
 ### 1. Extension Shows "Offline (Server unreachable)"
 - **Local Server**: Ensure `python main.py` is running in your terminal and listening on port 8000.
@@ -295,5 +295,5 @@ Your private information remains 100% on your device:
 
 ---
 
-## 📜 License & Acknowledgements
+##  License & Acknowledgements
 Built for privacy-first intelligent web automation using Chromium APIs, ONNX Runtime Web, FastAPI, and Google Gemini.
